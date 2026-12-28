@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Nintendo NFC - Pris3D</title>
+  <title>Nintendo NES NFC - Pris3D</title>
   <style>
     * {
       box-sizing: border-box;
@@ -23,14 +23,14 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     }
 
-    /* Pantalla de inicio con estética clásica y tu logo Pris3D */
+    /* Pantalla de inicio con estética clásica de Nintendo (NES) y tu logo Pris3D */
     #start-screen {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100dvh;
-      background-color: #c4c1b8;
-      color: #2b2936;
+      background: linear-gradient(180deg, #e0e0e0 0%, #c8c8c8 100%);
+      color: #1f1f1f;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -38,38 +38,51 @@
       z-index: 9999;
       padding: 20px;
       text-align: center;
-      border: 8px solid #8c8980;
+      border: 8px solid #2b2b2b;
     }
 
-    .gb-box {
-      background-color: #8b956d; /* Verde pantalla Game Boy */
-      border: 6px solid #595d6e;
-      border-radius: 12px 12px 32px 12px;
-      padding: 20px 24px;
+    .nes-box {
+      background-color: #1e1e1e;
+      border: 4px solid #6e6e6e;
+      border-radius: 10px;
+      padding: 18px 24px;
       margin-bottom: 24px;
-      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.35), 0 8px 18px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
       max-width: 340px;
       width: 100%;
+      position: relative;
+      overflow: hidden;
     }
 
-    .gb-box h1 {
-      font-size: 22px;
-      color: #1f2611;
-      letter-spacing: 1.5px;
-      margin-bottom: 6px;
+    .nes-box::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background-color: #e60012; /* Rojo clásico Nintendo */
+    }
+
+    .nes-box h1 {
+      font-size: 24px;
+      color: #e60012;
+      letter-spacing: 2px;
+      margin-top: 4px;
+      margin-bottom: 4px;
       font-weight: 900;
     }
 
-    .gb-box p {
+    .nes-box p {
       font-size: 11px;
-      color: #2c3519;
+      color: #d4d4d4;
       font-weight: 800;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.8px;
     }
 
     #btn-start {
       background-color: #ffffff;
-      border: 3px solid #d1d0d6;
+      border: 3px solid #bdbdbd;
       border-radius: 18px;
       padding: 18px 20px;
       max-width: 340px;
@@ -101,23 +114,23 @@
     .tap-title {
       font-size: 15px;
       font-weight: 900;
-      color: #4a4854;
+      color: #2b2b2b;
       letter-spacing: 0.8px;
       margin-bottom: 10px;
     }
 
     .tap-badge {
-      background-color: #8b1d41; /* Magenta clásico de Game Boy */
+      background-color: #e60012; /* Rojo Nintendo */
       color: #ffffff;
       font-size: 13px;
       font-weight: 800;
       letter-spacing: 0.6px;
       padding: 8px 20px;
       border-radius: 50px;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
     }
 
-    /* Estructura dividida: pantalla arriba, control abajo */
+    /* Estructura dividida: pantalla arriba, control NES abajo */
     #console-layout {
       display: none;
       flex-direction: column;
@@ -142,12 +155,12 @@
       height: 100%;
     }
 
-    /* Carcasa gris cálido clásica */
-    #gb-controller {
+    /* Carcasa clásica gris claro del control de Nintendo NES */
+    #nes-controller {
       width: 100%;
       height: 52%;
-      background: linear-gradient(180deg, #cfccc3 0%, #b5b2a8 100%);
-      border-top: 4px solid #8c8980;
+      background: linear-gradient(180deg, #dcdcdc 0%, #c6c6c6 100%);
+      border-top: 6px solid #1e1e1e;
       position: relative;
       display: flex;
       flex-direction: column;
@@ -156,119 +169,158 @@
       z-index: 20;
     }
 
+    /* Placa interior negra con franjas grises estilo NES */
+    .nes-plate {
+      width: 100%;
+      height: 100%;
+      background-color: #222222;
+      border-radius: 10px;
+      border: 3px solid #4a4a4a;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 12px;
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.6);
+    }
+
+    .nes-brand-bar {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #e60012;
+      letter-spacing: 2px;
+      background: repeating-linear-gradient(
+        180deg,
+        #3a3a3a,
+        #3a3a3a 2px,
+        #222222 2px,
+        #222222 6px
+      );
+      padding: 4px 0;
+      border-radius: 4px;
+    }
+
     .main-controls {
       display: flex;
       justify-content: space-between;
       align-items: center;
       width: 100%;
-      padding: 0 6px;
+      padding: 0 4px;
       margin-top: auto;
       margin-bottom: auto;
     }
 
-    /* Palanca / Joystick */
+    /* Palanca / Joystick analógico táctil en tonos NES */
     #joystick-base {
-      width: 148px;
-      height: 148px;
-      background: radial-gradient(circle, rgba(60, 62, 68, 0.35) 0%, rgba(40, 42, 46, 0.55) 100%);
-      border: 3px solid rgba(50, 52, 56, 0.45);
+      width: 142px;
+      height: 142px;
+      background: radial-gradient(circle, #383838 0%, #1a1a1a 100%);
+      border: 3px solid #7a7a7a;
       border-radius: 50%;
       position: relative;
       display: flex;
       justify-content: center;
       align-items: center;
-      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.35);
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.6);
     }
 
     #joystick-stick {
-      width: 66px;
-      height: 66px;
-      background: radial-gradient(circle at 35% 35%, #b82525, #6e1111);
-      border: 2px solid #4a0a0a;
+      width: 64px;
+      height: 64px;
+      background: radial-gradient(circle at 35% 35%, #ff2e3d, #a8000d);
+      border: 2px solid #5c0007;
       border-radius: 50%;
       position: absolute;
-      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.6);
       pointer-events: none;
       transition: transform 0.05s ease-out;
     }
 
-    /* Botones A y B en diagonal */
+    /* Botones B y A rojos clásicos dentro de marcos grises cuadrados */
     .ab-container {
-      width: 152px;
-      height: 120px;
-      background: rgba(130, 126, 118, 0.35);
-      border-radius: 60px;
-      position: relative;
-      transform: rotate(-22deg);
-      box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.18);
       display: flex;
-      justify-content: space-around;
+      gap: 14px;
+      align-items: flex-end;
+    }
+
+    .btn-slot {
+      background-color: #bdbdbd;
+      padding: 6px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      padding: 0 10px;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
     }
 
     .btn-action {
-      width: 58px;
-      height: 58px;
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
-      background: linear-gradient(145deg, #a82450, #751535);
-      border: 2px solid #4d0c22;
+      background: linear-gradient(145deg, #f21d2d, #b8000e);
+      border: 2px solid #6b0008;
       font-weight: 900;
       font-size: 18px;
-      color: #f4f1ea;
+      color: #ffffff;
       display: flex;
       justify-content: center;
       align-items: center;
-      box-shadow: 0 5px 0 #420b1d;
-    }
-
-    .btn-action span {
-      transform: rotate(22deg);
+      box-shadow: 0 5px 0 #590007;
     }
 
     .btn-action.active {
       transform: translateY(4px);
-      box-shadow: 0 1px 0 #420b1d;
+      box-shadow: 0 1px 0 #590007;
       filter: brightness(0.88);
     }
 
-    /* Botones SELECT y START abajo al centro */
+    .btn-label-nes {
+      font-size: 12px;
+      font-weight: 900;
+      color: #b8000e;
+      margin-top: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Botones SELECT y START en franja gris central */
     .center-controls {
       display: flex;
       justify-content: center;
-      gap: 32px;
-      margin-bottom: 6px;
+      gap: 28px;
+      background-color: #8f8f8f;
+      padding: 10px 18px;
+      border-radius: 8px;
+      margin: 0 auto;
+      border: 2px solid #595959;
     }
 
     .meta-btn-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
-    }
-
-    .btn-meta {
-      width: 52px;
-      height: 18px;
-      background: #6f6e6a;
-      border: 2px solid #474642;
-      border-radius: 10px;
-      transform: rotate(-24deg);
-      box-shadow: 0 3px 0 #333230;
-    }
-
-    .btn-meta.active {
-      transform: rotate(-24deg) translateY(2px);
-      box-shadow: 0 1px 0 #333230;
-      background: #4e4d49;
+      gap: 5px;
     }
 
     .meta-label {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 900;
-      color: #2f3238;
+      color: #e60012;
       letter-spacing: 0.8px;
-      margin-top: 2px;
+    }
+
+    .btn-meta {
+      width: 54px;
+      height: 18px;
+      background: #2b2b2b;
+      border: 2px solid #141414;
+      border-radius: 10px;
+      box-shadow: 0 3px 0 #0a0a0a;
+    }
+
+    .btn-meta.active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #0a0a0a;
+      background: #141414;
     }
 
     /* Oculta la capa visual de los botones nativos de EmulatorJS */
@@ -280,10 +332,10 @@
 </head>
 <body>
 
-  <!-- Pantalla de inicio -->
+  <!-- Pantalla de inicio Nintendo NES -->
   <div id="start-screen">
-    <div class="gb-box">
-      <h1>NINTENDO / GB</h1>
+    <div class="nes-box">
+      <h1>Nintendo</h1>
       <p>ENTERTAINMENT SYSTEM • NFC</p>
     </div>
 
@@ -294,52 +346,55 @@
     </button>
   </div>
 
-  <!-- Consola dividida: Juego arriba + Control abajo -->
+  <!-- Consola dividida: Juego arriba + Control NES abajo -->
   <div id="console-layout">
     <div id="game-wrapper">
       <div id="game"></div>
     </div>
 
-    <div id="gb-controller">
-      <div class="main-controls">
-        <!-- Palanca analógica táctil -->
-        <div id="joystick-base">
-          <div id="joystick-stick"></div>
+    <div id="nes-controller">
+      <div class="nes-plate">
+        <div class="nes-brand-bar">Nintendo</div>
+
+        <div class="main-controls">
+          <!-- Palanca analógica táctil -->
+          <div id="joystick-base">
+            <div id="joystick-stick"></div>
+          </div>
+
+          <!-- Botones B y A rojos clásicos -->
+          <div class="ab-container">
+            <div class="btn-slot">
+              <div id="btn-b" class="btn-action" data-btn="0">B</div>
+              <span class="btn-label-nes">B</span>
+            </div>
+            <div class="btn-slot">
+              <div id="btn-a" class="btn-action" data-btn="8">A</div>
+              <span class="btn-label-nes">A</span>
+            </div>
+          </div>
         </div>
 
-        <!-- Botones B y A en diagonal -->
-        <div class="ab-container">
-          <div id="btn-b" class="btn-action" data-btn="0"><span>B</span></div>
-          <div id="btn-a" class="btn-action" data-btn="8"><span>A</span></div>
-        </div>
-      </div>
-
-      <div class="center-controls">
-        <div class="meta-btn-wrap">
-          <div class="btn-meta" data-btn="2"></div>
-          <span class="meta-label">SELECT</span>
-        </div>
-        <div class="meta-btn-wrap">
-          <div class="btn-meta" data-btn="3"></div>
-          <span class="meta-label">START</span>
+        <div class="center-controls">
+          <div class="meta-btn-wrap">
+            <span class="meta-label">SELECT</span>
+            <div class="btn-meta" data-btn="2"></div>
+          </div>
+          <div class="meta-btn-wrap">
+            <span class="meta-label">START</span>
+            <div class="btn-meta" data-btn="3"></div>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    // =========================================================================
-    // CONFIGURACIÓN DEL JUEGO:
-    // Pon aquí el nombre exacto de tu ROM (.nes, .gb o .gbc).
-    // El código detectará automáticamente si es Nintendo NES o Game Boy.
-    // =========================================================================
-    const ROM_FILE = 'Supermarioland2.gb'; // Ej: 'juego.nes', 'Supermarioland2.gb', 'pokemon.gbc'
-
     document.addEventListener('gesturestart', function (e) {
       e.preventDefault();
     });
 
-    // Códigos oficiales RetroArch / EmulatorJS (compatibles con NES y Game Boy):
+    // Códigos oficiales RetroArch / EmulatorJS para Nintendo NES:
     // 0: B, 2: SELECT, 3: START, 4: UP, 5: DOWN, 6: LEFT, 7: RIGHT, 8: A
     function sendInput(code, pressed) {
       const emu = window.EJS_emulator;
@@ -477,14 +532,6 @@
       });
     });
 
-    // Detecta el núcleo según la extensión del archivo ROM
-    function detectCore(filename) {
-      const ext = filename.split('.').pop().toLowerCase();
-      if (ext === 'nes') return 'nes';
-      if (ext === 'gb' || ext === 'gbc') return 'gb';
-      return 'gb'; // Por defecto Game Boy
-    }
-
     document.getElementById('btn-start').addEventListener('click', function () {
       document.getElementById('start-screen').style.display = 'none';
       document.getElementById('console-layout').style.display = 'flex';
@@ -500,8 +547,8 @@
       } catch (e) {}
 
       window.EJS_player = '#game';
-      window.EJS_core = detectCore(ROM_FILE);
-      window.EJS_gameUrl = Mario3.nes;
+      window.EJS_core = 'nes';
+      window.EJS_gameUrl = 'Mario3.nes';
       window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
       window.EJS_startOnLoaded = true;
       window.EJS_language = 'es-ES';
